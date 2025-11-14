@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1>Editar Equipo</h1>
+            <a href="{{ url_for('equipos.equipos') }}" class="btn btn-secondary btn-sm">
+                <i class="fas fa-times"></i>
+            </a>
+        </div>
+        
+        <div class="card">
+            <div class="card-header bg-warning">
+                <h5 class="mb-0">{{ equipo.nombre }}</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    <div class="form-group">
+                        <label for="nombre" class="form-label">Nombre del Equipo *</label>
+                        <input type="text" class="form-control" id="nombre" name="nombre" 
+                               value="{{ equipo.nombre }}" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="ciudad" class="form-label">Ciudad *</label>
+                        <input type="text" class="form-control" id="ciudad" name="ciudad" 
+                               value="{{ equipo.ciudad }}" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="categoria" class="form-label">Categoría *</label>
+                        <input type="text" class="form-control" id="categoria" name="categoria" 
+                               value="{{ equipo.categoria }}" required>
+                    </div>
+                    
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-4">
+                        <a href="{{ url_for('equipos.equipos') }}" class="btn btn-outline-secondary">
+                            <i class="fas fa-times"></i> Cancelar
+                        </a>
+                        <button type="submit" class="btn btn-success">
+                            <i class="fas fa-save"></i> Guardar Cambios
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

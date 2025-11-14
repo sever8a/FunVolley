@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-5">
+    <h1>Jugadores de {{ equipo.nombre }}</h1>
+    <a href="{{ url_for('equipos.equipos') }}" class="btn btn-secondary">
+        <i class="fas fa-arrow-left"></i> Volver a Equipos
+    </a>
+</div>
+
+<!-- Formulario para añadir jugadores -->
+<div class="card mb-5">
+    <div class="card-header bg-primary">
+        <h5 class="mb-0">Añadir Nuevo Jugador</h5>
+    </div>
+    <div class="card-body">
+        <form method="POST" action="{{ url_for('jugadores.añadir_jugador', id=equipo.id) }}">
+            <div class="row">
+                <div class="col-md-3 col-lg-2">
+                    <div class="form-group">
+                        <label for="dorsal" class="form-label">Dorsal *</label>
+                        <input type="number" class="form-control" id="dorsal" name="dorsal" 
+                               min="1" max="99" required autofocus>
+                    </div>
+                </div>
+                <div class="col-md-9 col-lg-10">
+                    <div class="form-group">
+                        <label for="nombre" class="form-label">Nombre (opcional)</label>
+                        <input type="text" class="form-control" id="nombre" name="nombre" 
+                               placeholder="Dejar vacío para nombre automático">
+                    </div>
+                </div>
+            </div>
+            <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                <button type="submit" class="btn btn-success">
+                    <i class="fas fa-plus-circle"></i> Añadir Jugador
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Lista de jugadores -->
+<div class="card">
+    <div class="card-header bg-info">
+        <h5 class="mb-0">Lista de Jugadores</h5>
+    </div>
+    <div class="card-body">
+        {% if equipo.jugadores %}
+        <div class="table-responsive">
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>Dorsal</th>
+                        <th>Nombre</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for jugador in equipo.jugadores %}
+                    <tr>
+                        <td>
+                            <span class="badge bg-primary fs-6">#{{ jugador.dorsal }}</span>
+                        </td>
+                        <td>{{ jugador.nombre }}</td>
+                        <td>
+                            <div class="btn-group" role="group">
+                                <!-- Botón Editar Jugador -->
+                                <a href="{{ url_for('jugadores.editar_jugador', equipo_id=equipo.id, jugador_id=jugador.id) }}" 
+                                   class="btn btn-sm btn-outline-primary" title="Editar Jugador">
+                                    <i class="fas fa-edit"></i> Editar
+                                </a>
+                                <!-- Botón Eliminar Jugador -->
+                                <form action="{{ url_for('jugadores.eliminar_jugador', equipo_id=equipo.id, jugador_id=jugador.id) }}" 
+                                      method="POST" style="display: inline;" 
+                                      onsubmit="return confirm('¿Estás seguro de que quieres eliminar este jugador?');">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger" title="Eliminar Jugador">
+                                        <i class="fas fa-trash"></i> Eliminar
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-4">
+            <i class="fas fa-users fa-3x text-muted mb-3"></i>
+            <p class="text-muted">No hay jugadores registrados en este equipo.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

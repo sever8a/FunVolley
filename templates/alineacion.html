@@ -1,0 +1,162 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>Alineación Inicial</h1>
+    <a href="{{ url_for('partidos.planificacion') }}" class="btn btn-secondary btn-sm">
+        <i class="fas fa-arrow-left"></i> Volver
+    </a>
+</div>
+
+<div class="alert alert-info mb-4">
+    <i class="fas fa-info-circle"></i> <strong>Instrucciones:</strong> Selecciona jugadores <strong>en orden</strong>: 1º click = Posición 1, 2º = Posición 2, etc.
+</div>
+
+<form method="POST">
+        <div class="row">
+            <!-- LOCAL -->
+            <div class="col-md-6 col-lg-6">
+                <div class="card">
+                    <div class="card-header bg-primary">
+                        <h5 class="mb-0">
+                            <i class="fas fa-shield-alt"></i> {{ local.nombre }}
+                            <small class="text-light d-block">Equipo Local</small>
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div id="posiciones-local" class="mb-3">
+                            <!-- Posiciones dinámicas -->
+                        </div>
+                        <div id="jugadores-local">
+                            {% for jugador in local.jugadores %}
+                            <div class="form-check mb-2 jugador-disponible" data-id="{{ jugador.id }}" data-nombre="{{ jugador.nombre }}" data-dorsal="{{ jugador.dorsal }}">
+                                <input class="form-check-input" type="checkbox" id="local_{{ jugador.id }}">
+                                <label class="form-check-label" for="local_{{ jugador.id }}">
+                                    <span class="badge bg-secondary">#{{ jugador.dorsal }}</span> {{ jugador.nombre }}
+                                </label>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        <div id="hidden-local"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- VISITANTE -->
+            <div class="col-md-6 col-lg-6">
+                <div class="card">
+                    <div class="card-header bg-danger">
+                        <h5 class="mb-0">
+                            <i class="fas fa-shield-alt"></i> {{ visitante.nombre }}
+                            <small class="text-light d-block">Equipo Visitante</small>
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div id="posiciones-visitante" class="mb-3">
+                            <!-- Posiciones dinámicas -->
+                        </div>
+                        <div id="jugadores-visitante">
+                            {% for jugador in visitante.jugadores %}
+                            <div class="form-check mb-2 jugador-disponible" data-id="{{ jugador.id }}" data-nombre="{{ jugador.nombre }}" data-dorsal="{{ jugador.dorsal }}">
+                                <input class="form-check-input" type="checkbox" id="visitante_{{ jugador.id }}">
+                                <label class="form-check-label" for="visitante_{{ jugador.id }}">
+                                    <span class="badge bg-secondary">#{{ jugador.dorsal }}</span> {{ jugador.nombre }}
+                                </label>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        <div id="hidden-visitante"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="mt-5 text-center">
+            <button type="submit" class="btn btn-success btn-lg" id="btn-iniciar" disabled>
+                <i class="fas fa-play-circle"></i> Iniciar Partido
+            </button>
+            <a href="{{ url_for('partidos.planificacion') }}" class="btn btn-outline-secondary btn-lg ms-2">
+                <i class="fas fa-times"></i> Cancelar
+            </a>
+        </div>
+    </form>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    let posiciones = { local: [], visitante: [] };
+    const maxPos = 4;
+    
+    function actualizarPosiciones(equipo) {
+        const contenedor = document.getElementById(`posiciones-${equipo}`);
+        contenedor.innerHTML = '';
+        
+        posiciones[equipo].forEach((jugador, idx) => {
+            const div = document.createElement('div');
+            div.className = 'alert alert-success alert-sm mb-2';
+            div.innerHTML = `
+                <strong>Pos ${idx+1}:</strong> #${jugador.dorsal} ${jugador.nombre}
+                <button type="button" class="btn btn-sm btn-outline-danger float-end remover" data-equipo="${equipo}" data-id="${jugador.id}">×</button>
+            `;
+            contenedor.appendChild(div);
+        });
+        
+        actualizarHidden(equipo);
+        validarInicio();
+    }
+    
+    function actualizarHidden(equipo) {
+        const contenedor = document.getElementById(`hidden-${equipo}`);
+        contenedor.innerHTML = '';
+        posiciones[equipo].forEach(jugador => {
+            const input = document.createElement('input');
+            input.type = 'hidden';
+            input.name = `titulares_${equipo}`;
+            input.value = jugador.id;
+            contenedor.appendChild(input);
+        });
+    }
+    
+    function validarInicio() {
+        const btn = document.getElementById('btn-iniciar');
+        const valido = posiciones.local.length === maxPos && posiciones.visitante.length === maxPos;
+        btn.disabled = !valido;
+    }
+    
+    // Seleccionar jugador
+    document.querySelectorAll('.jugador-disponible input').forEach(input => {
+        input.addEventListener('change', (e) => {
+            const div = e.target.closest('.jugador-disponible');
+            const equipo = div.parentElement.id.includes('local') ? 'local' : 'visitante';
+            
+            if (e.target.checked && posiciones[equipo].length < maxPos) {
+                posiciones[equipo].push({
+                    id: parseInt(div.dataset.id),
+                    nombre: div.dataset.nombre,
+                    dorsal: div.dataset.dorsal
+                });
+                div.classList.add('text-success', 'fw-bold');
+            } else if (!e.target.checked) {
+                posiciones[equipo] = posiciones[equipo].filter(j => j.id != div.dataset.id);
+                div.classList.remove('text-success', 'fw-bold');
+            }
+            
+            actualizarPosiciones(equipo);
+        });
+    });
+    
+    // Remover posición
+    document.addEventListener('click', (e) => {
+        if (e.target.classList.contains('remover')) {
+            const equipo = e.target.dataset.equipo;
+            const id = parseInt(e.target.dataset.id);
+            posiciones[equipo] = posiciones[equipo].filter(j => j.id != id);
+            
+            // Desmarcar checkbox
+            document.querySelector(`[data-id="${id}"] input`).checked = false;
+            document.querySelector(`[data-id="${id}"]`).classList.remove('text-success', 'fw-bold');
+            
+            actualizarPosiciones(equipo);
+        }
+    });
+});
+</script>
+{% endblock %}

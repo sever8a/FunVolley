@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="mb-4">
+    <h2><i class="fas fa-users"></i> Gestión de Equipos</h2>
+</div>
+
+<!-- Formulario para añadir equipos -->
+<div class="card mb-4">
+    <div class="card-header bg-primary">
+        <h5 class="mb-0"><i class="fas fa-plus"></i> Registrar Nuevo Equipo</h5>
+    </div>
+    <div class="card-body">
+        <form method="POST" action="{{ url_for('equipos.equipos') }}" class="form-horizontal">
+            <div class="row">
+                <div class="col-md-3 mb-2">
+                    <input type="text" class="form-control" name="nombre" placeholder="Nombre del equipo" required>
+                </div>
+                <div class="col-md-3 mb-2">
+                    <input type="text" class="form-control" name="ciudad" placeholder="Ciudad" required>
+                </div>
+                <div class="col-md-3 mb-2">
+                    <input type="text" class="form-control" name="categoria" placeholder="Categoría" required>
+                </div>
+                <div class="col-md-3 mb-2">
+                    <button type="submit" class="btn btn-success w-100">
+                        <i class="fas fa-plus"></i> Añadir Equipo
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Lista de equipos -->
+<div class="card">
+    <div class="card-header bg-primary">
+        <h5 class="mb-0"><i class="fas fa-list"></i> Equipos Registrados</h5>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>Nombre</th>
+                        <th>Ciudad</th>
+                        <th>Categoría</th>
+                        <th>Jugadores</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for equipo in equipos %}
+                    <tr>
+                        <td><strong>{{ equipo.nombre }}</strong></td>
+                        <td>{{ equipo.ciudad }}</td>
+                        <td><span class="badge bg-info">{{ equipo.categoria }}</span></td>
+                        <td>
+                            <span class="badge bg-secondary">{{ equipo.jugadores|length if equipo.jugadores else 0 }} jugadores</span>
+                        </td>
+                        <td>
+                            <div class="d-flex gap-1">
+                                <!-- Botón Jugadores -->
+                                <a href="{{ url_for('jugadores.gestionar_jugadores', id=equipo.id) }}" 
+                                   class="btn btn-sm btn-outline-success" title="Gestionar Jugadores">
+                                    <i class="fas fa-users"></i>
+                                </a>
+                                <!-- Botón Editar -->
+                                <a href="{{ url_for('equipos.editar_equipo', id=equipo.id) }}" 
+                                   class="btn btn-sm btn-outline-primary" title="Editar Equipo">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                <!-- Botón Eliminar -->
+                                <form action="{{ url_for('equipos.eliminar_equipo', id=equipo.id) }}" 
+                                      method="POST" style="display: inline;" 
+                                      onsubmit="return confirm('¿Estás seguro de que quieres eliminar este equipo?');">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger" title="Eliminar Equipo">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="5" class="text-center text-muted">
+                            <i class="fas fa-inbox"></i> No hay equipos registrados. ¡Crea uno nuevo!
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Área para mostrar mensajes de error -->
+<div id="mensaje-error" class="alert alert-danger d-none mt-4" role="alert"></div>
+
+<script>
+// Función para manejar errores de eliminación
+document.addEventListener('DOMContentLoaded', function() {
+    const forms = document.querySelectorAll('form[action*="eliminar_equipo"]');
+    forms.forEach(form => {
+        form.addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            if (confirm('¿Estás seguro de que quieres eliminar este equipo?')) {
+                try {
+                    const response = await fetch(this.action, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/x-www-form-urlencoded',
+                        },
+                        body: new URLSearchParams(new FormData(this))
+                    });
+                    
+                    if (response.ok) {
+                        window.location.reload();
+                    } else {
+                        const error = await response.json();
+                        document.getElementById('mensaje-error').textContent = error.error;
+                        document.getElementById('mensaje-error').classList.remove('d-none');
+                    }
+                } catch (error) {
+                    console.error('Error:', error);
+                }
+            }
+        });
+    });
+});
+</script>
+{% endblock %}

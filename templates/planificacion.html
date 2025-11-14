@@ -1,0 +1,185 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-5">
+    <h1>Planificación de Partidos</h1>
+    <a href="{{ url_for('equipos.equipos') }}" class="btn btn-secondary">
+        <i class="fas fa-arrow-left"></i> Volver
+    </a>
+</div>
+
+<!-- Formulario para crear nuevo partido -->
+<div class="card mb-5">
+    <div class="card-header bg-primary">
+        <h5 class="mb-0">Crear Nuevo Partido</h5>
+    </div>
+    <div class="card-body">
+    <form method="POST" action="{{ url_for('partidos.planificacion') }}">
+        <div class="row">
+            <div class="col-md-6 col-lg-3">
+                <div class="form-group">
+                    <label class="form-label">Equipo Local *</label>
+                    <select name="local_id" class="form-select" id="local_id" required>
+                        <option value="">-- Seleccionar --</option>
+                        {% for equipo in equipos %}
+                        <option value="{{ equipo.id }}">{{ equipo.nombre }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <div class="form-group">
+                    <label class="form-label">Equipo Visitante *</label>
+                    <select name="visitante_id" class="form-select" id="visitante_id" required>
+                        <option value="">-- Seleccionar --</option>
+                        {% for equipo in equipos %}
+                        <option value="{{ equipo.id }}">{{ equipo.nombre }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-2">
+                <div class="form-group">
+                    <label for="fecha" class="form-label">Fecha *</label>
+                    <input type="date" class="form-control" id="fecha" name="fecha" required>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-2">
+                <div class="form-group">
+                    <label for="hora" class="form-label">Hora *</label>
+                    <input type="time" class="form-control" id="hora" name="hora" required>
+                </div>
+            </div>
+            <div class="col-md-12 col-lg-2">
+                <div class="form-group">
+                    <label for="puntos_por_set" class="form-label">Puntos/Set</label>
+                    <input type="number" class="form-control" id="puntos_por_set" name="puntos_por_set" value="25" min="15" max="30">
+                </div>
+            </div>
+        </div>
+        <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-3">
+            <button type="submit" class="btn btn-success">
+                <i class="fas fa-plus-circle"></i> Crear Partido
+            </button>
+        </div>
+    </form>
+    </div>
+</div>
+
+<!-- Lista de partidos -->
+<div class="card">
+    <div class="card-header bg-info">
+        <h5 class="mb-0">Partidos Programados</h5>
+    </div>
+    <div class="card-body">
+    <div class="table-responsive">
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Local</th>
+                <th>Visitante</th>
+                <th>Fecha</th>
+                <th>Hora</th>
+                <th>Estado</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for partido in partidos %}
+            <tr>
+                <td>
+                    {% for equipo in equipos %}
+                        {% if equipo.id == partido.local_id %}
+                            {{ equipo.nombre }}
+                        {% endif %}
+                    {% endfor %}
+                </td>
+                <td>
+                    {% for equipo in equipos %}
+                        {% if equipo.id == partido.visitante_id %}
+                            {{ equipo.nombre }}
+                        {% endif %}
+                    {% endfor %}
+                </td>
+                <td>{{ partido.fecha }}</td>
+                <td>{{ partido.hora }}</td>
+                <td>
+                    <span class="badge 
+                        {% if partido.estado == 'finalizado' %}bg-success
+                        {% elif partido.estado == 'en_curso' %}bg-warning
+                        {% else %}bg-secondary{% endif %}">
+                        {{ partido.estado|title }}
+                    </span>
+                </td>
+                <td>
+                    <div class="btn-group" role="group">
+                        {% if partido.estado == 'programado' %}
+                        <!-- Botones para partidos programados -->
+                        <a href="{{ url_for('partidos.gestionar_alineacion', id=partido.id) }}" 
+                           class="btn btn-sm btn-warning" title="Configurar alineación">
+                            <i class="fas fa-users"></i>
+                        </a>
+                        <a href="{{ url_for('partidos.editar_partido', id=partido.id) }}" 
+                           class="btn btn-sm btn-info" title="Editar partido">
+                            <i class="fas fa-edit"></i>
+                        </a>
+                        <form action="{{ url_for('partidos.eliminar_partido', id=partido.id) }}" 
+                              method="POST" class="d-inline">
+                            <button type="submit" class="btn btn-sm btn-danger" 
+                                    onclick="return confirm('¿Estás seguro de eliminar este partido?')"
+                                    title="Eliminar partido">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </form>
+                        {% elif partido.estado == 'en_curso' %}
+                        <!-- Botón para partidos en curso -->
+                        <a href="{{ url_for('partidos.seguimiento', id=partido.id) }}" 
+                           class="btn btn-sm btn-success">
+                            <i class="fas fa-play-circle"></i> Seguimiento
+                        </a>
+                        {% endif %}
+                        
+                        <!-- Botón de descarga (siempre disponible) -->
+                        <a href="{{ url_for('partidos.descargar', id=partido.id) }}" 
+                           class="btn btn-sm btn-outline-secondary" title="Descargar datos">
+                            <i class="fas fa-download"></i>
+                        </a>
+                    </div>
+                </td>
+            </tr>
+        {% else %}
+            <tr>
+                <td colspan="6" class="text-center">No hay partidos programados</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.querySelector('form');
+    const localSelect = document.getElementById('local_id');
+    const visitanteSelect = document.getElementById('visitante_id');
+    
+    function validarEquipos() {
+        if (localSelect.value && visitanteSelect.value && localSelect.value === visitanteSelect.value) {
+            alert('El equipo local y visitante no pueden ser el mismo');
+            return false;
+        }
+        return true;
+    }
+    
+    form.addEventListener('submit', function(e) {
+        if (!validarEquipos()) {
+            e.preventDefault();
+        }
+    });
+    
+    // Validación en tiempo real
+    localSelect.addEventListener('change', validarEquipos);
+    visitanteSelect.addEventListener('change', validarEquipos);
+});
+</script>
+{% endblock %}

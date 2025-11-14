@@ -1,0 +1,64 @@
+/* Estilos para el marcador */
+.marcador-container {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 0 15px;
+}
+
+.marcador-card {
+    background: var(--dark-color);
+    color: white;
+    padding: 1.5rem;
+    border-radius: var(--border-radius);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: var(--box-shadow-sm, 0 2px 4px rgba(0,0,0,0.1));
+}
+
+.marcador-equipo {
+    flex: 1;
+    padding: 0 1rem;
+}
+
+.marcador-equipo h4 {
+    margin: 0;
+    font-size: 1.5rem;
+    font-weight: 600;
+}
+
+.marcador-central {
+    flex: 2;
+    text-align: center;
+    padding: 0 2rem;
+}
+
+.marcador-sets {
+    font-size: 3.5rem;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.marcador-sets .separador {
+    margin: 0 0.5rem;
+    opacity: 0.8;
+}
+
+.marcador-puntos {
+    font-size: 1.5rem;
+    margin: 0.5rem 0;
+}
+
+.marcador-puntos .separador {
+    margin: 0 0.25rem;
+    opacity: 0.8;
+}
+
+.marcador-info {
+    margin-top: 0.5rem;
+}
+
+.marcador-info .badge {
+    font-size: 0.9rem;
+    padding: 0.5em 1em;
+}

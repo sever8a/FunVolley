@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1>Editar Jugador</h1>
+            <a href="{{ url_for('jugadores.gestionar_jugadores', id=equipo.id) }}" class="btn btn-secondary btn-sm">
+                <i class="fas fa-arrow-left"></i>
+            </a>
+        </div>
+        
+        <div class="card">
+            <div class="card-header bg-info">
+                <h5 class="mb-0">Dorsal #{{ jugador.dorsal }} - {{ jugador.nombre }}</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    <div class="form-group">
+                        <label for="dorsal" class="form-label">Dorsal *</label>
+                        <input type="number" class="form-control" id="dorsal" name="dorsal" 
+                               value="{{ jugador.dorsal }}" min="1" max="99" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="nombre" class="form-label">Nombre (opcional)</label>
+                        <input type="text" class="form-control" id="nombre" name="nombre" 
+                               value="{{ jugador.nombre }}" placeholder="Dejar vacío para nombre automático">
+                        <div class="form-text">Si se deja vacío, se generará "Jugador [dorsal]"</div>
+                    </div>
+                    
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-4">
+                        <a href="{{ url_for('jugadores.gestionar_jugadores', id=equipo.id) }}" class="btn btn-outline-secondary">
+                            <i class="fas fa-times"></i> Cancelar
+                        </a>
+                        <button type="submit" class="btn btn-success">
+                            <i class="fas fa-save"></i> Guardar
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

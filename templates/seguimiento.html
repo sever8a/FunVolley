@@ -1,0 +1,187 @@
+{% extends "base.html" %}
+{% block head %}
+    <!-- Socket.IO -->
+    <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+    <!-- jQuery (opcional, usado en JS) -->
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+{% endblock %}
+
+{% block content %}
+<div id="seguimiento-app" data-partido-id="{{ partido.id }}">
+
+    <!-- ==================== MARCADOR ==================== -->
+    <div class="marcador-container mb-4">
+        <div class="marcador-card">
+            <div class="marcador-equipo local text-center">
+                <h4>{{ local.nombre }}</h4>
+                <small class="text-muted">Local</small>
+            </div>
+            <div class="marcador-central text-center">
+                <div class="marcador-sets">
+                    <span id="marcador-local">{{ partido.sets_ganados_local }}</span>
+                    <span class="separador">-</span>
+                    <span id="marcador-visitante">{{ partido.sets_ganados_visitante }}</span>
+                </div>
+                <div class="marcador-puntos">
+                    Set {{ partido.set_actual }}:
+                    <span id="puntos-set-local">{{ partido.puntos_set_actual_local }}</span>
+                    <span class="separador">-</span>
+                    <span id="puntos-set-visitante">{{ partido.puntos_set_actual_visitante }}</span>
+                </div>
+                <div class="marcador-info">
+                    <span class="badge bg-info">Puntos para ganar: {{ partido.puntos_por_set }}</span>
+                </div>
+            </div>
+            <div class="marcador-equipo visitante text-center">
+                <h4>{{ visitante.nombre }}</h4>
+                <small class="text-muted">Visitante</small>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- ==================== LOCAL ==================== -->
+        <div class="col-lg-5">
+            <div class="card team-card">
+                <div class="card-header team-card-header local">
+                    <h5 class="mb-0">{{ local.nombre }}</h5>
+                </div>
+                <div class="card-body team-card-body">
+                    <div class="team-card-section">
+                        <h6 class="team-card-title">
+                            Jugadores en Campo
+                            <span class="badge bg-success" id="campo-local-count">{{ partido.posiciones_local|length }}</span>
+                        </h6>
+                        <div id="jugadores-campo-local" class="jugadores-container"></div>
+                    </div>
+
+                    <div class="team-card-section">
+                        <h6 class="team-card-title">Banquillo</h6>
+                        <div id="banquillo-local" class="jugadores-container"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== PISTA + CONTROLES ==================== -->
+        <div class="col-lg-2">
+            <div class="pista-voleibol">
+                <!-- Visitante (arriba) -->
+                <div class="pista-equipo pista-visitante">
+                    <div class="fila-pista">
+                        <div class="posicion-pista pos-1" title="Zona 1"></div>
+                        <div class="posicion-pista pos-4" title="Zona 4"></div>
+                    </div>
+                    <div class="fila-pista">
+                        <div class="posicion-pista pos-2" title="Zona 2"></div>
+                        <div class="posicion-pista pos-3" title="Zona 3"></div>
+                    </div>
+                </div>
+
+                <div class="red-voleibol">RED</div>
+
+                <!-- Local (abajo) -->
+                <div class="pista-equipo pista-local">
+                    <div class="fila-pista">
+                        <div class="posicion-pista pos-3" title="Zona 3"></div>
+                        <div class="posicion-pista pos-2" title="Zona 2"></div>
+                    </div>
+                    <div class="fila-pista">
+                        <div class="posicion-pista pos-4" title="Zona 4"></div>
+                        <div class="posicion-pista pos-1" title="Zona 1"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="controles">
+                <button class="btn btn-success btn-punto" data-equipo="local" disabled>+1 Punto Local</button>
+                <button class="btn btn-success btn-punto" data-equipo="visitante" disabled>+1 Punto Visitante</button>
+                <button class="btn btn-warning" id="btn-fin-set">Finalizar Set</button>
+                <button class="btn btn-danger" id="btn-fin-partido">Finalizar Partido</button>
+            </div>
+        </div>
+
+        <!-- ==================== VISITANTE ==================== -->
+        <div class="col-lg-5">
+            <div class="card team-card">
+                <div class="card-header team-card-header visitante">
+                    <h5 class="mb-0">{{ visitante.nombre }}</h5>
+                </div>
+                <div class="card-body team-card-body">
+                    <div class="team-card-section">
+                        <h6 class="team-card-title">
+                            Jugadores en Campo
+                            <span class="badge bg-success" id="campo-visitante-count">{{ partido.posiciones_visitante|length }}</span>
+                        </h6>
+                        <div id="jugadores-campo-visitante" class="jugadores-container"></div>
+                    </div>
+
+                    <div class="team-card-section">
+                        <h6 class="team-card-title">Banquillo</h6>
+                        <div id="banquillo-visitante" class="jugadores-container"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODALES ==================== -->
+    <div class="modal-overlay" id="modal-overlay"></div>
+
+    <!-- Modal Cambio -->
+    <div class="modal" id="modal-cambio">
+        <div class="modal-header">
+            <h5 class="modal-title">Realizar Cambio</h5>
+            <button type="button" class="modal-close" data-action="close">&times;</button>
+        </div>
+        <div class="modal-body">
+            <p>Jugador que sale: <strong id="jugador-sale-nombre"></strong></p>
+            <label for="jugador-entra-select" class="form-label">Jugador que entra:</label>
+            <select class="form-select" id="jugador-entra-select"></select>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-action="close">Cancelar</button>
+            <button type="button" class="btn btn-primary" id="confirmar-cambio">Confirmar</button>
+        </div>
+    </div>
+
+    <!-- Modal Saque -->
+    <div class="modal" id="modal-saque">
+        <div class="modal-header">
+            <h5 class="modal-title">Registrar Saque</h5>
+            <button type="button" class="modal-close" data-action="close">&times;</button>
+        </div>
+        <div class="modal-body">
+            <p>Jugador: <strong id="jugador-saque-nombre"></strong></p>
+            <label for="tipo-saque" class="form-label">Resultado del saque:</label>
+            <select class="form-select" id="tipo-saque">
+                <option value="error">Error</option>
+                <option value="punto_directo">Punto directo</option>
+                <option value="recepcion_facil">Recepción fácil</option>
+                <option value="recepcion_complicada">Recepción complicada</option>
+                <option value="limita_ataque_rival">Limita ataque rival</option>
+            </select>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-action="close">Cancelar</button>
+            <button type="button" class="btn btn-primary" id="confirmar-saque">Registrar Saque</button>
+        </div>
+    </div>
+</div>
+
+<!-- Variables globales generadas por el servidor -->
+<script type="text/javascript">
+    // @ts-nocheck - Desactivar la comprobación de TypeScript para este bloque
+    /* global window */
+    
+    // Datos del servidor - Variables generadas dinámicamente por Jinja2
+    (function(w) {
+        // Las siguientes líneas son generadas por el servidor usando Jinja2
+        w.localEquipo = {{ local | tojson | safe }};
+        w.visitanteEquipo = {{ visitante | tojson | safe }};
+    })(window);
+</script>
+
+<!-- Nuestro JS -->
+<script src="{{ url_for('static', filename='js/seguimiento.js') }}" defer></script>
+{% endblock %}
